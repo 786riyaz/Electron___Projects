@@ -1,0 +1,28 @@
+{
+  "name": "personal-activity-tracker",
+  "productName": "Personal Activity Tracker",
+  "version": "1.1.0",
+  "description": "My Electron application description",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "setup": "npm install && npm --prefix react-app install",
+    "build": "npm --prefix react-app run build",
+    "start": "npm run build && electron-forge start",
+    "make": "npm run build && electron-forge make"
+  },
+  "keywords": [],
+  "author": {
+    "name": "Riyaz Pathan",
+    "email": "moh.riyazpathan@gmail.com"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@electron-forge/cli": "^7.11.1",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "electron": "^41.2.0"
+  },
+  "dependencies": {
+    "electron-squirrel-startup": "^1.0.1"
+  }
+}

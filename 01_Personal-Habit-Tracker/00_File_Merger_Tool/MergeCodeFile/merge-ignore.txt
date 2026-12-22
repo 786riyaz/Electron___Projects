@@ -1,0 +1,48 @@
+=============================================================
+Development Packages :::
+node_modules
+.git
+.next
+.cache
+videos
+dist
+build
+=============================================================
+Documentations ::: 
+000 Docs
+00_UT
+III_README.md
+=============================================================
+Uploaded Images and Other Images :::
+public
+storage
+favicon.ico
+=============================================================
+Development Files ::: 
+III_package.json
+package-lock.json
+=============================================================
+Merge Files ::: 
+00_File_Merger_Tool
+merge-ignore.txt
+mergeFiles.cjs
+=============================================================
+Generally Ignoring
+.gitignore
+eslint.config.mjs
+next-env.d.ts
+next.config.ts
+postcss.config.mjs
+tsconfig.json
+tsconfig.tsbuildinfo
+.env
+=============================================================
+Client Data
+000_Restaurant_Data
+00_SRS
+000_Menu_Version
+backups
+=============================================================
+00_Pending_Things
+utils
+Database
