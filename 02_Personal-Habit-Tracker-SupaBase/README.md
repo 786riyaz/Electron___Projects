@@ -1,293 +1,438 @@
 <div align="center">
 
-# Personal Activity Tracker
+# Personal Activity Tracker (Windows)
 
-**A desktop app for daily habits, weekly routines and to-dos, synced across devices**
+**Electron desktop app with offline cache, reminders and cloud sync**
 
-![Electron](https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=fff) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000) ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=fff) ![Electron Forge](https://img.shields.io/badge/Electron_Forge-7-2F3241) ![Supabase](https://img.shields.io/badge/Supabase-Sync-3FCF8E?logo=supabase&logoColor=fff) ![License](https://img.shields.io/badge/License-MIT-green)
+![Electron](https://img.shields.io/badge/Electron-41-47848F?logo=electron&logoColor=white) ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-Auth_%7C_Postgres_%7C_Realtime-3FCF8E?logo=supabase&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-EXE-0078D6?logo=windows&logoColor=white) ![License](https://img.shields.io/badge/License-MIT-2ea44f?logo=opensourceinitiative&logoColor=white)
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows_EXE-2ea44f?logo=github)](https://github.com/786riyaz/Electron___Projects/releases/tag/Habit_Tracker_1)
+[Download the Windows installer](https://github.com/786riyaz/Electron___Projects/releases/tag/Habit_Tracker_2_SupaBase) · [Web](https://habit-tracker-riyaz.vercel.app/) · [Android](https://github.com/786riyaz/React_Native___Projects/releases/tag/Habit_Tracker_1_SupaBase) · [Windows](https://github.com/786riyaz/Electron___Projects/releases/tag/Habit_Tracker_2_SupaBase)
 
 </div>
 
-<p align="center"><img src="00_UT/01_Tracker-Purple.png" width="95%" alt="Tracker, purple theme" /></p>
+## Highlights
 
-## Contents
+- **One account, three apps:** Windows, web and Android share live data.
+- **Offline-first:** local cache with pending-change upload.
+- **Native reminders** that keep working from the system tray.
+- **Conflict-aware sync:** three-way merge with conditional writes.
 
-[Download](#download) · [Overview](#overview) · [Screenshots](#screenshots) · [Features](#key-features) · [Technology](#technology-stack) · [Architecture](#architecture) · [Implementation](#core-implementation) · [Data](#data-model) · [Supabase](#supabase-setup) · [View data](#viewing-data-in-supabase) · [Security](#security-and-privacy) · [Structure](#project-structure) · [Setup](#installation-and-development) · [Packaging](#packaging-and-distribution) · [Quality](#validation-performance-and-quality) · [Developer](#developer) · [License](#license)
+<table>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/00_Login.png" alt="Sign in" width="100%" /><br/><sub>Sign in</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Dark.png" alt="Dark" width="100%" /><br/><sub>Dark</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Light.png" alt="Light" width="100%" /><br/><sub>Light</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Purple.png" alt="Purple" width="100%" /><br/><sub>Purple</sub></td>
+</tr>
+</table>
 
-## Download
+## Table of Contents
 
-Get the Windows installer from the [Habit Tracker release](https://github.com/786riyaz/Electron___Projects/releases/tag/Habit_Tracker_1): download the `.exe` file under **Assets** and run it. No Node.js or other setup is needed; create an account or sign in when the app opens.
+- [Highlights](#highlights)
+- [Project Overview](#project-overview)
+- [Screenshots](#screenshots)
+- [Key Features](#key-features)
+- [Engineering Challenges](#engineering-challenges)
+- [Technology Stack](#technology-stack)
+- [System Architecture](#system-architecture)
+- [Architectural Decisions](#architectural-decisions)
+- [Application Architecture](#application-architecture)
+- [Backend and Database](#backend-and-database)
+- [API Reference](#api-reference)
+- [Authentication and Security](#authentication-and-security)
+- [Third-Party Integrations](#third-party-integrations)
+- [Project Structure](#project-structure)
+- [Environment and Configuration](#environment-and-configuration)
+- [Installation and Local Development](#installation-and-local-development)
+- [Deployment](#deployment)
+- [Error Handling and Validation](#error-handling-and-validation)
+- [Performance](#performance)
+- [Implementation Highlights](#implementation-highlights)
+- [Troubleshooting](#troubleshooting)
+- [Code Quality](#code-quality)
+- [Developer](#developer)
+- [License](#license)
 
-## Overview
+## Project Overview
 
-Personal Activity Tracker plans and records a day in one place: timed daily activities, weekday-specific weekly activities and a categorised to-do list, with history and month-level review. Sign in with the same account on several devices to share data through Supabase. A local copy keeps the app usable offline after signing in.
+Personal Activity Tracker is a Windows desktop application for daily habits, weekly routines and tasks. It keeps a local copy of the data, sends native reminders from the system tray and shares its data with the web and Android editions.
+
+| Page | Purpose |
+|---|---|
+| Tracker | Mark activities for any date |
+| ToDo | Organise tasks |
+| Dashboard | Review history and completion |
+| Month View | See a whole month at once |
+| Setup | Define the routine |
 
 ## Screenshots
 
-### Themes
-<p align="center">
-  <img src="00_UT/01_Tracker-Light.png" width="49%" alt="Light theme" />
-  <img src="00_UT/01_Tracker-Dark.png" width="49%" alt="Dark theme" />
-</p>
-<p align="center"><sub>Light theme · Dark theme</sub></p>
+### Sign-in and themes
 
-<p align="center">
-  <img src="00_UT/01_Tracker-Purple.png" width="70%" alt="Purple theme" />
-</p>
-<p align="center"><sub>Purple theme</sub></p>
+<table>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/00_Login.png" alt="Sign in" width="100%" /><br/><sub>Sign in</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Dark.png" alt="Dark" width="100%" /><br/><sub>Dark</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Light.png" alt="Light" width="100%" /><br/><sub>Light</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/01_Tracker-Purple.png" alt="Purple" width="100%" /><br/><sub>Purple</sub></td>
+</tr>
+</table>
 
+### ToDo and reminders
 
-### To-do
-<p align="center">
-  <img src="00_UT/02_ToDo.png" width="49%" alt="To-do list" />
-  <img src="00_UT/03_ToDo_Tasks.png" width="49%" alt="Tasks by category" />
-</p>
-<p align="center"><sub>To-do list · Tasks by category</sub></p>
+<table>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/02_ToDo.png" alt="ToDo" width="100%" /><br/><sub>ToDo</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/09_Notification.png" alt="Notification" width="100%" /><br/><sub>Notification</sub></td>
+</tr>
+</table>
 
+### Progress
 
-### Progress review
-<p align="center">
-  <img src="00_UT/04_Dashboard.png" width="49%" alt="Dashboard" />
-  <img src="00_UT/05_MonthView.png" width="49%" alt="Month view" />
-</p>
-<p align="center"><sub>Dashboard · Month view</sub></p>
+<table>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/04_Dashboard.png" alt="Dashboard" width="100%" /><br/><sub>Dashboard</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/05_MonthView_1.png" alt="Month View" width="100%" /><br/><sub>Month View</sub></td>
+</tr>
+</table>
 
+### Setup
 
-### Activity setup
-<p align="center">
-  <img src="00_UT/06_Setup.png" width="49%" alt="Setup" />
-  <img src="00_UT/07_Setup_Adding_Activity.png" width="49%" alt="Adding an activity" />
-</p>
-<p align="center"><sub>Setup · Adding an activity</sub></p>
+<details><summary>View screenshots</summary><br/>
 
-<p align="center">
-  <img src="00_UT/08_Setup_Adding_Activity.png" width="70%" alt="Activity configuration" />
-</p>
-<p align="center"><sub>Activity configuration</sub></p>
+<table>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/06_Setup.png" alt="Setup" width="100%" /><br/><sub>Setup</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/07_Setup_Adding_Activity.png" alt="Adding an activity" width="100%" /><br/><sub>Adding an activity</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top"><img src="00_UT/08_Setup_Adding_Activity.png" alt="Activity details" width="100%" /><br/><sub>Activity details</sub></td>
+<td align="center" width="50%" valign="top"><img src="00_UT/08_Setup_Weekly_Activity.png" alt="Weekly activities" width="100%" /><br/><sub>Weekly activities</sub></td>
+</tr>
+</table>
 
+</details>
 
-## Key features
+## Key Features
 
-| Feature | Description |
+### Daily routine
+- Daily activities with category and time, and weekly activities shown on their weekdays.
+- Completion history by date and a month grid.
+- Completion percentage based on daily activities plus the weekly activities scheduled that day.
+- Dark, Light and Purple themes.
+
+### Tasks
+- Smart lists, five categories, search, stars, notes and a details panel.
+- Optional due date and time when creating or editing.
+- Drag and drop to reorder or move between lists.
+
+### Platform
+- Works offline after sign-in and syncs when reconnected.
+- Notifications at the due time (9:00 AM for date-only tasks).
+- Closing the window keeps the app in the system tray; optional start with Windows.
+- JSON export and import of activities, settings and history (to-dos excluded).
+
+## Engineering Challenges
+
+| Challenge | Solution |
 |---|---|
-| Daily tracker | Tick activities for any date, with previous, next and today controls and live completion counts |
-| Weekly activities | Shown only on their assigned weekdays |
-| Categories and times | 13 colour-coded categories with 12-hour time labels |
-| Dashboard | History by date with completion percentage and Done or Missed status |
-| Month view | Activity-by-day grid for any month |
-| Setup | Add and delete activities; edit a daily activity's name, category and time |
-| To-do | Tasks grouped into Learning, Notes, Doubt, Work and Personal |
-| Account and sync | Email/password sign-in; changes sync between devices |
-| Themes | Light, Dark and Purple (default), remembered between launches |
-| Backup | Export and import activities, history and custom settings as JSON |
+| Devices overwriting each other | Three-way merge against the last synced value, with a conditional write on `updated_at` and retry |
+| Different task date formats across clients | One `due` / `dueTime` model, converting older data when read |
+| Reminders stopping when the window closes | Close to tray, with background throttling disabled |
+| Date cells showing through the fixed Month View column | Opaque, layered sticky column with separated table borders |
 
-A starter routine of 25 daily and 13 weekly activities is loaded on first launch.
-
-## Technology stack
+## Technology Stack
 
 | Layer | Technology |
 |---|---|
 | Desktop shell | Electron 41 |
-| Interface | React 19, React Router 7 (`HashRouter`), CSS custom properties |
-| Build | Vite 7 (interface) |
-| Packaging | Electron Forge 7 with the Squirrel.Windows maker |
-| Storage | Supabase (Postgres), with `localStorage` as offline cache |
-| Authentication | Supabase Auth |
-| Linting | ESLint 9 |
+| Interface | React 19, React Router 7 (`HashRouter`) |
+| Build | Vite 7 |
+| Packaging | Electron Forge 7, Squirrel.Windows |
+| Data and auth | Supabase |
+| Offline cache | `localStorage` |
 
-## Architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
-  M[Electron main process<br/>src/main.js] -->|loads index.html| R[React renderer<br/>react-app/dist]
-  R --> A[App state]
-  A --> P[Tracker · Dashboard<br/>Month View · Setup]
-  A <--> L[(localStorage cache)]
-  T[To-do page] <--> L
-  L <--> S[sync.js]
-  S <--> DB[(Supabase)]
-  A <--> J[JSON backup file]
+  W[Web · Next.js] <--> A
+  D[Windows · Electron] <--> A
+  M[Android · React Native] <--> A
+  subgraph Supabase
+    A[Auth and API] --> DB[(user_data)]
+    DB --> R[Realtime]
+  end
+  R --> W & D & M
 ```
 
-| Decision | Purpose |
-|---|---|
-| Separate `react-app` workspace | The interface can be developed in a browser independently of Electron |
-| `HashRouter` and relative Vite base | Routing and assets work when loaded from local files |
-| Built interface shipped as an extra resource | The packaged app loads it from `process.resourcesPath` |
-| Local cache plus Supabase | Works offline and syncs without a custom backend |
-
-The main process opens a 1200 × 800 window. There is no custom backend; the app talks directly to Supabase, and each account sees only its own data.
-
-## Core implementation
-
-| Component | Responsibility |
-|---|---|
-| `AuthGate.jsx` | Sign-in screen and sync startup |
-| `sync.js` | Upload, download, live updates, sign-out |
-| `App.jsx` | Shared state, persistence, routing, themes, backup |
-| `activityConfig.js` | Categories, default routine, metadata helpers |
-| `Tracker.jsx` | Date navigation and completion |
-| `Dashboard.jsx` | History list, progress ring, date detail |
-| `MonthView.jsx` | Monthly completion grid |
-| `Setup.jsx` | Activity management and time-sorted daily list |
-| `ToDo.jsx` | Independent to-do list and storage |
-
-| Route | Page |
-|---|---|
-| `#/tracker` | Daily tracker (default) |
-| `#/todo` | To-do list |
-| `#/dashboard` | History dashboard |
-| `#/month-view` | Month view |
-| `#/setup` | Activity setup |
+### Synchronisation flow
 
 ```mermaid
 sequenceDiagram
-  participant U as User
-  participant T as Tracker
-  participant A as App
-  participant S as localStorage
-  U->>T: Tick an activity
-  T->>A: updateDayStatus(type, name, value)
-  A->>A: Update history for the selected date
-  A->>S: Save activity_history
-  A-->>T: Re-render counts
+  participant A as Device A
+  participant S as Supabase
+  participant B as Device B
+  A->>S: Read current row
+  A->>A: Merge local change
+  A->>S: Write if updated_at is unchanged
+  alt Row changed meanwhile
+    A->>S: Read, merge and retry
+  end
+  S-->>B: Realtime event
+  B->>S: Read latest data
 ```
 
-Changes are then uploaded to Supabase. Other devices receive them live, or when the window regains focus. If two devices change the same key at once or offline, one version overwrites the other.
+## Architectural Decisions
 
-Saving begins only after the initial load completes, so empty startup state never overwrites stored data.
-
-## Data model
-
-| Key | Content |
+| Decision | Reason |
 |---|---|
-| `activities` | Daily names and weekly items with weekdays |
-| `activity_history` | Completion state by date |
-| `activity_meta` | Custom time and category per daily activity |
-| `personal-tracker-todos` | To-do items |
-| `theme` | Selected theme |
+| Supabase without a custom server | One backend for three clients |
+| One JSON document per data type | Small schema that maps directly to app state |
+| Client-side three-way merge | Keeps edits to different items from several devices |
+| Conditional writes on `updated_at` | Detects concurrent writes |
+| Row-level security | Access is enforced by the database |
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+  Main[main.js: window and tray] --> Gate[AuthGate]
+  Gate --> App[App: state and routes]
+  App --> P[Tracker · ToDo · Dashboard · Month View · Setup]
+  P --> Sync[sync.js]
+  Sync <--> LS[(localStorage)]
+  Sync <--> DB[(Supabase)]
+  LS --> Rem[reminders.js] --> N[Windows notification]
+  N -->|preload bridge| Main
+```
+
+| Module | Responsibility |
+|---|---|
+| `src/main.js` | Window, tray, single instance, start with Windows |
+| `src/preload.js` | Exposes `desktop.show()` |
+| `AuthGate.jsx` | Sign-in and sync startup |
+| `App.jsx` | Shared state, routing, themes, backup |
+| `sync.js`, `cloud.js` | Cache, pending changes, merge and live updates |
+| `reminders.js`, `due.js` | Reminder timing and task dates |
+
+## Backend and Database
+
+Supabase provides authentication, the Postgres database and change notifications.
+
+All apps use one table, `public.user_data`, with one row per user and data type.
+
+| Column | Type | Purpose |
+|---|---|---|
+| `user_id` | `uuid` | Owner (`auth.users`) |
+| `key` | `text` | Data type |
+| `value` | `jsonb` | Data |
+| `device` | `text` | Client that last wrote |
+| `updated_at` | `timestamptz` | Last write; used to detect concurrent writes |
+
+| `key` | `value` |
+|---|---|
+| `activities` | `{ "daily": [names], "weekly": [{ "name", "days" }] }` |
+| `activity_meta` | `{ name: { "category", "time" } }` |
+| `activity_history` | `{ "YYYY-MM-DD": { "daily": {}, "weekly": {} } }` |
+| `personal-tracker-todos` | Ordered task list |
 
 ```json
-{
-  "activities": { "daily": ["Fajr Salah"], "weekly": [{ "name": "Habit Tracking Review", "days": ["Sun"] }] },
-  "history": { "2026-12-21": { "daily": { "Fajr Salah": true }, "weekly": {} } },
-  "customMeta": { "Fajr Salah": { "time": "05:30", "category": "Salah" } }
-}
+{ "id": 1798000000000, "task": "Attend lecture", "category": "Learning", "completed": false,
+  "important": false, "note": "", "due": "2026-12-23", "dueTime": "11:59",
+  "createdAt": "2026-12-23T04:30:00.000Z" }
 ```
 
-Backup files (`activity_backup.json`) use this structure plus an `exportedAt` timestamp. To-do items and theme are not included.
+`due` and `dueTime` are empty strings when not set.
 
-## Supabase setup
+<details><summary>SQL schema</summary>
 
-1. Sign up at [supabase.com](https://supabase.com), click **New project**, set a name, database password and region, and wait until it is ready.
-2. Open **SQL Editor**, paste the contents of `supabase/schema.sql` and click **Run**. This creates the `user_data` table, its row-level security policy and Realtime updates. Run it once; on a second run the last line reports that the table is already in the publication, which is expected if it was added before.
-3. Open **Authentication → Sign In / Providers → Email** and turn off **Confirm email**.
-4. Click **Connect** (top bar) or open **Project Settings → API Keys**, and copy the **Project URL** and **Publishable key**.
-5. Create `react-app/.env`:
+```sql
+create table if not exists public.user_data (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  key text not null,
+  value jsonb not null,
+  device text,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, key)
+);
+
+alter table public.user_data enable row level security;
+
+drop policy if exists "own rows" on public.user_data;
+create policy "own rows" on public.user_data
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.user_data to authenticated;
+
+alter publication supabase_realtime add table public.user_data;
+```
+
+</details>
+
+## API Reference
+
+<details>
+<summary>View api reference</summary>
+<br/>
+
+| Operation | Call |
+|---|---|
+| Register, sign in, sign out | `auth.signUp`, `auth.signInWithPassword`, `auth.signOut` |
+| Session changes | `auth.onAuthStateChange` |
+| Read | `from('user_data').select(...)` |
+| Write | conditional `update` or `insert` |
+| Live changes | `channel().on('postgres_changes', ...)` |
+| Show window (IPC) | `show-window` |
+
+</details>
+
+## Authentication and Security
+
+- Email and password accounts through Supabase Auth, with persistent sessions.
+- Row-level security restricts every row to its owner (`auth.uid() = user_id`).
+- Clients use only the publishable key.
+- Signing out ends the session on that device.
+- Local caches and exported backups are not encrypted by the application.
+
+## Third-Party Integrations
+
+| Service | Use |
+|---|---|
+| Supabase | Authentication, database, realtime |
+| GitHub Releases | Installer distribution |
+
+## Project Structure
+
+<details>
+<summary>View project structure</summary>
+<br/>
+
+```text
+src/              # main.js (window, tray), preload.js
+react-app/src/    # pages, sync, cloud (merge), due, reminders
+supabase/         # schema.sql
+forge.config.js
+```
+
+</details>
+
+## Environment and Configuration
+
+Variables in `react-app/.env`, built into the application.
+
+| Variable | Purpose |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable API key |
+
+## Installation and Local Development
+
+### Supabase
+
+1. Create a project at [supabase.com](https://supabase.com) and run the [SQL schema](#backend-and-database) in the SQL Editor.
+2. For immediate sign-in, turn off **Authentication → Sign In / Providers → Email → Confirm email**.
+3. Copy the project URL and publishable key.
+
+### Application
+
+Requirements: Windows and Node.js 22 LTS or later.
+
+Create `react-app/.env`:
 
 ```env
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-6. Build the app (see [Installation](#installation-and-development)). The values are built into the app, so rebuild after changing them.
-7. Sign in first on the device that already has your data, then on the others.
-
-> Never put the **secret** or `service_role` key in the app.
-
-## Viewing data in Supabase
-
-**Table Editor:** open your project → **Table Editor** → schema `public` → `user_data`. Click a `value` cell to view its JSON.
-
-| Column | Content |
-|---|---|
-| `user_id` | Owner of the row |
-| `key` | `activities`, `activity_history`, `activity_meta` or `personal-tracker-todos` |
-| `value` | Data as JSON |
-| `device` | ID of the app session that last wrote the row |
-| `updated_at` | Last upload time (UTC) |
-
-**Accounts:** open **Authentication → Users** and match the user's UID with `user_id`.
-
-**SQL Editor:**
-
-```sql
--- All rows with account email
-select u.email, d.key, d.value, d.updated_at
-from public.user_data d
-join auth.users u on u.id = d.user_id
-order by d.updated_at desc;
-
--- One row per to-do
-select t->>'task' as task, t->>'category' as category, t->>'completed' as completed
-from public.user_data, jsonb_array_elements(value) t
-where key = 'personal-tracker-todos';
-```
-
-The dashboard shows every account's rows to the project owner.
-
-## Security and privacy
-
-- Synced data is stored in your Supabase project and sent over HTTPS.
-- Row-level security limits each signed-in user to their own rows.
-- Anyone with the app can create an account unless sign-ups are disabled in Supabase.
-- Signing out clears the synced data from the device.
-- The window keeps Electron's secure defaults: Node.js integration off and context isolation on.
-- Backup files are unencrypted JSON.
-
-## Project structure
-
-```text
-├── src/               # Electron main process
-├── react-app/
-│   ├── .env           # Supabase URL and key (create this)
-│   └── src/           # Pages, components, sync and styles
-├── supabase/          # schema.sql
-├── 00_UT/             # Screenshots
-├── forge.config.js    # Packaging configuration
-└── package.json
-```
-
-## Installation and development
-
-Requirements: Node.js 20.19 or later, npm and a [Supabase project](#supabase-setup).
-
 ```bash
-npm run setup
-npm start
+git clone https://github.com/786riyaz/Electron___Projects.git
+cd Electron___Projects/02_Personal-Habit-Tracker-SupaBase
+npm run setup    # installs root and react-app packages
+npm start        # builds and runs
 ```
 
-For interface-only development, run `npm run dev` inside `react-app`.
+## Deployment
 
-| Command | Location | Action |
-|---|---|---|
-| `npm run setup` | root | Install all dependencies |
-| `npm start` | root | Build and run the desktop app |
-| `npm run make` | root | Build and create the installer |
-| `npm run dev` | `react-app` | Development server |
-| `npm run build` | `react-app` | Production interface build |
-| `npm run lint` | `react-app` | ESLint |
+### Windows installer
 
-## Packaging and distribution
+1. Quit any running copy from the tray.
+2. Increase `version` in `package.json` for a new release.
+3. Run:
 
 ```bash
 npm run make
 ```
 
-On Windows the Squirrel installer is written to `out/make/squirrel.windows/x64/`.
+4. The installer is in `out/make/squirrel.windows/x64/`.
+5. Upload the `Setup.exe` file to a GitHub release (**Releases → Draft a new release**).
 
-## Validation, performance and quality
+The Supabase values are built into the app, so rebuild after changing them. The installer is unsigned: if SmartScreen appears, choose **More info → Run anyway** for a build you trust.
 
-- Blank entries are ignored, duplicate activity names are prevented when adding, and weekly activities require at least one day.
-- An unreadable backup file is rejected with a message.
-- Derived lists are memoised, and the interface reads from the local copy.
-- ESLint includes React Hooks and React Refresh rules.
+## Error Handling and Validation
+
+<details>
+<summary>View error handling and validation</summary>
+<br/>
+
+| Situation | Behaviour |
+|---|---|
+| Upload or download fails | Change stays pending; local data remains usable |
+| Sign out with pending changes | Confirmation is requested |
+| Second launch | The existing window is shown |
+| Concurrent write | Re-read, merged and retried |
+| Invalid backup | Rejected with a message |
+
+</details>
+
+## Performance
+
+- Only changed data types are uploaded.
+- Network work runs in a single queue.
+- Reminders are checked every 20 seconds.
+- Background throttling is disabled so tray reminders stay on time.
+
+## Implementation Highlights
+
+**Three-way merge.** Each change is compared with the last value the client saw and the latest cloud value. Additions, deletions and ordering are combined; for the same field, the later write wins.
+
+**Ordered tasks.** List order is stored data, so manual reordering syncs across devices.
+
+**Shared date rules.** `due` (`YYYY-MM-DD`) and `dueTime` (`HH:mm`) are optional, and older task formats are converted when read.
+
+## Troubleshooting
+
+<details>
+<summary>View troubleshooting</summary>
+<br/>
+
+| Problem | Solution |
+|---|---|
+| No notifications | Use the installed app; check Windows notification settings and Do Not Disturb |
+| Blank window | Run `npm run build` and check `react-app/.env` |
+| Build fails on locked files | Quit the app from the tray and retry |
+| Data not syncing | Use the same account and latest version on every device; check the connection |
+| Cannot sign in | Check the project URL and key; confirm the email or disable confirmation |
+
+</details>
+
+## Code Quality
+
+ESLint covers the interface, including React Hooks and React Refresh rules:
+
+```bash
+npm --prefix react-app run lint
+```
 
 ## Developer
 
-**Riyaz Pathan** · [moh.riyazpathan@gmail.com](mailto:moh.riyazpathan@gmail.com)
+**Riyaz Pathan** · [GitHub @786riyaz](https://github.com/786riyaz) · [moh.riyazpathan@gmail.com](mailto:moh.riyazpathan@gmail.com)
 
 ## License
 

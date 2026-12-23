@@ -1,5 +1,6 @@
 // Keeps localStorage (offline cache) in step with the Supabase "user_data" table.
 import { createClient } from "@supabase/supabase-js";
+import { merge3, same, updateRow } from "./cloud";
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -26,30 +27,44 @@ const mark = (key) => setDirty(dirty().add(key));
 const enqueue = (fn) => (queue = queue.then(fn, fn));
 
 function clearLocal() {
-  [...KEYS, DIRTY, OWNER].forEach((k) => localStorage.removeItem(k));
+  [...KEYS, ...KEYS.map((k) => "base_" + k), DIRTY, OWNER].forEach((k) => localStorage.removeItem(k));
 }
 
+const BASE = "base_"; // last cloud value this device saw
+const listeners = new Set();
+
 async function upload() {
+  let changed = false;
   for (const key of dirty()) {
     const raw = localStorage.getItem(key);
     if (raw === null) continue;
-    const { error } = await supabase.from("user_data").upsert({
-      user_id: userId,
-      key,
-      value: JSON.parse(raw),
-      device,
-      updated_at: new Date().toISOString(),
-    });
-    if (error) return console.error("Upload failed:", error.message);
-    if (localStorage.getItem(key) === raw) {
-      const s = dirty();
-      s.delete(key);
-      setDirty(s);
+    const mine = JSON.parse(raw);
+    const base = JSON.parse(localStorage.getItem(BASE + key) || "null");
+    let value;
+    try {
+      value = await updateRow(supabase, { userId, key, device }, (cloud) =>
+        cloud === null || base === null ? mine : merge3(base, mine, cloud));
+    } catch (e) {
+      console.error("Upload failed:", e.message);
+      break;
     }
+    if (localStorage.getItem(key) !== raw) {
+      localStorage.setItem(BASE + key, raw); // edited meanwhile: next pass merges again
+      continue;
+    }
+    if (!same(value, mine)) changed = true;
+    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(BASE + key, JSON.stringify(value));
+    const s = dirty();
+    s.delete(key);
+    setDirty(s);
   }
+  return changed;
 }
 
-export const flush = () => enqueue(upload);
+const push = async () => (await upload()) && listeners.forEach((fn) => fn());
+
+export const flush = () => enqueue(push);
 
 // Use instead of localStorage.setItem
 export function save(key, value) {
@@ -63,16 +78,17 @@ export function save(key, value) {
 // Returns true if cloud data changed the local copy
 export const pull = () =>
   enqueue(async () => {
-    await upload();
+    const merged = await upload();
     const { data, error } = await supabase.from("user_data").select("key, value");
     if (error) {
       console.error("Download failed:", error.message);
-      return false;
+      return merged;
     }
-    let changed = false;
+    let changed = merged;
     const pending = dirty();
     for (const { key, value } of data) {
       if (pending.has(key)) continue;
+      localStorage.setItem(BASE + key, JSON.stringify(value));
       const old = localStorage.getItem(key);
       if (old !== null && canon(JSON.parse(old)) === canon(value)) continue;
       localStorage.setItem(key, JSON.stringify(value));
@@ -94,6 +110,7 @@ export async function start(id) {
 }
 
 export function watch(onChange) {
+  listeners.add(onChange);
   const refresh = async () => (await pull()) && onChange();
   const channel = supabase
     .channel("user_data")
@@ -104,6 +121,7 @@ export function watch(onChange) {
   window.addEventListener("focus", refresh);
   window.addEventListener("online", refresh);
   return () => {
+    listeners.delete(onChange);
     supabase.removeChannel(channel);
     window.removeEventListener("focus", refresh);
     window.removeEventListener("online", refresh);

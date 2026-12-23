@@ -1,6 +1,7 @@
 // src/Dashboard.jsx
 import React, { useState, useMemo } from "react";
 import { getDailyMeta, getWeeklyMeta } from "./activityConfig";
+import { weeklyOn } from "./due";
 import CategoryPill from "./CategoryPill";
 export default function Dashboard({ activities, history, customMeta }) {
 const [selected, setSelected] = useState(null);
@@ -18,7 +19,7 @@ year: "numeric",
 const getStatsForDate = (date) => {
 const entry = history[date] || { daily: {}, weekly: {} };
 const dailyDone = activities.daily.filter((n) => entry.daily?.[n]).length;
-const weeklyDone = activities.weekly.filter(
+const weeklyDone = weeklyOn(activities.weekly, date).filter(
 (w) => entry.weekly?.[w.name]
 ).length;
 return { dailyDone, weeklyDone };
@@ -26,7 +27,7 @@ return { dailyDone, weeklyDone };
 const progressPercent = useMemo(() => {
 if (!selected) return 0;
 const { dailyDone, weeklyDone } = getStatsForDate(selected);
-const total = activities.daily.length + activities.weekly.length;
+const total = activities.daily.length + weeklyOn(activities.weekly, selected).length;
 const completed = dailyDone + weeklyDone;
 if (total === 0) return 0;
 return Math.round((completed / total) * 100);
@@ -68,7 +69,7 @@ onClick={() => setSelected(date)}
 D: {dailyDone}/{activities.daily.length}
 </span>
 <span className="pill tiny">
-W: {weeklyDone}/{activities.weekly.length}
+W: {weeklyDone}/{weeklyOn(activities.weekly, date).length}
 </span>
 </div>
 </button>
@@ -125,7 +126,7 @@ className={`status-pill ${done ? "ok" : "miss"}`}
 <div className="detail-block">
 <h4 className="detail-block-title">Weekly Tasks</h4>
 <ul className="detail-block-list">
-{activities.weekly.map((w) => {
+{(selected ? weeklyOn(activities.weekly, selected) : []).map((w) => {
 const done = !!selectedWeekly[w.name];
 const meta = getWeeklyMeta(w.name);
 return (

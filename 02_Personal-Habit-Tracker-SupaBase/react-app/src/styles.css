@@ -978,3 +978,16 @@ margin: 0;
 .detail-block-list li {
 padding: 6px 0;
 }
+
+/* keep wide tables (Month View) scrolling inside their card */
+.layout { grid-template-columns: minmax(0, 1fr); }
+.layout > *, .card, .detail-block, .month-grid-wrapper { min-width: 0; max-width: 100%; }
+
+/* Month View: solid, top-layer activity column so date cells pass underneath */
+.month-grid { border-collapse: separate; border-spacing: 0; }
+.month-grid th, .month-grid td { border-width: 0 1px 1px 0; }
+.month-grid .sticky-col { position: sticky; left: 0; z-index: 5; background: #ffffff; box-shadow: 2px 0 4px rgba(0, 0, 0, 0.25); }
+.month-grid th.sticky-col { z-index: 7; }
+body.theme-dark .month-grid .sticky-col, body.theme-dark .month-grid th { background: #0f172a; }
+body.theme-purple .month-grid .sticky-col, body.theme-purple .month-grid th { background: #1a0d33; }
+body.theme-light .month-grid th { background: #ffffff; }

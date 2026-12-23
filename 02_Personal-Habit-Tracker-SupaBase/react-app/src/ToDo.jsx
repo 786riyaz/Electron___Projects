@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './styles/ToDo.css';
 import { save } from './sync';
+import { normalizeTask, toDate } from './due';
 const STORAGE_KEY = 'personal-tracker-todos';
 const CATEGORIES = ['Learning', 'Notes', 'Doubt', 'Work', 'Personal'];
 const ICONS = { Learning: '📚', Notes: '📄', Doubt: '❓', Work: '💼', Personal: '👤' };
@@ -13,6 +14,8 @@ const [view, setView] = useState('all');
 const [selectedId, setSelectedId] = useState(null);
 const [search, setSearch] = useState('');
 const [showDone, setShowDone] = useState(true);
+const [newDue, setNewDue] = useState('');
+const [newTime, setNewTime] = useState('');
 // Load from localStorage on mount
 useEffect(() => {
 const loadTodos = () => {
@@ -20,7 +23,7 @@ try {
 const stored = localStorage.getItem(STORAGE_KEY);
 if (stored) {
 const parsed = JSON.parse(stored);
-setTodos(parsed);
+setTodos(parsed.map(normalizeTask));
 console.log('✅ Loaded todos:', parsed);
 }
 } catch (error) {
@@ -61,16 +64,56 @@ const addTodo = (e) => {
     category,
     completed: false,
     important: view === 'important',
-    due: view === 'planned' ? new Date().toLocaleDateString('en-CA') : '',
+    due: newDue || (newTime || view === 'planned' ? toDate(new Date()) : ''),
+    dueTime: newTime,
     createdAt: new Date().toISOString(),
   }]);
   setTaskInput('');
+  setNewDue('');
+  setNewTime('');
 };
 const update = (id, changes) =>
   setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, ...changes } : t)));
 const remove = (id) => {
   setTodos((prev) => prev.filter((t) => t.id !== id));
   setSelectedId(null);
+};
+
+// clearing the date clears the time; picking a time without a date means today
+const setDate = (t, due) => update(t.id, { due, dueTime: due ? t.dueTime : '' });
+const setTime = (t, dueTime) => update(t.id, { dueTime, due: t.due || (dueTime ? toDate(new Date()) : '') });
+const dueInputs = (t) => (
+  <>
+    <input type="date" className="td-date" title="Due date" value={t.due || ''}
+      onChange={(e) => setDate(t, e.target.value)} />
+    <input type="time" className="td-date td-time" title="Due time (optional)" value={t.dueTime || ''}
+      onChange={(e) => setTime(t, e.target.value)} />
+  </>
+);
+
+// drag and drop: onto a row = reorder, onto a sidebar list = move there
+const [dragId, setDragId] = useState(null);
+const [overKey, setOverKey] = useState(null);
+const endDrag = () => { setDragId(null); setOverKey(null); };
+const dropTarget = (key, onDrop) => ({
+  onDragOver: (e) => { if (dragId === null) return; e.preventDefault(); setOverKey(key); },
+  onDragLeave: () => setOverKey((k) => (k === key ? null : k)),
+  onDrop: (e) => { e.preventDefault(); onDrop(); endDrag(); },
+});
+const reorder = (targetId) => setTodos((prev) => {
+  const from = prev.findIndex((t) => t.id === dragId);
+  const to = prev.findIndex((t) => t.id === targetId);
+  if (from < 0 || to < 0 || from === to) return prev;
+  const next = [...prev];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+});
+const moveTo = (list) => {
+  const t = todos.find((x) => x.id === dragId);
+  if (!t) return;
+  if (CATEGORIES.includes(list)) update(t.id, { category: list });
+  else if (list === 'important') update(t.id, { important: true });
+  else if (list === 'planned' && !t.due) update(t.id, { due: toDate(new Date()) });
 };
 
 const query = search.trim().toLowerCase();
@@ -93,12 +136,15 @@ const circle = (t) => (
     onClick={() => update(t.id, { completed: !t.completed })}>✓</button>
 );
 const row = (t) => (
-  <li key={t.id} className={`td-row ${t.completed ? 'done' : ''} ${t.id === selectedId ? 'active' : ''}`}>
+  <li key={t.id} className={`td-row ${t.completed ? 'done' : ''} ${t.id === selectedId ? 'active' : ''} ${overKey === t.id ? 'over' : ''}`}
+    draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', String(t.id)); setDragId(t.id); }}
+    onDragEnd={endDrag} {...dropTarget(t.id, () => reorder(t.id))}>
     {circle(t)}
     <button type="button" className="td-title" onClick={() => setSelectedId(t.id)}>
       <span>{t.task}</span>
-      <small>{t.category}{t.due && ` · Due ${t.due}`}{t.note && ' · 📝'}</small>
+      <small>{t.category}{t.note && ' · 📝'}</small>
     </button>
+    {dueInputs(t)}
     {star(t)}
   </li>
 );
@@ -111,7 +157,8 @@ return (
       {LISTS.map((l) => (
         <React.Fragment key={l.id}>
           {l.id === CATEGORIES[0] && <hr />}
-          <button type="button" className={view === l.id ? 'active' : ''}
+          <button type="button" className={`${view === l.id ? 'active' : ''} ${overKey === l.id ? 'over' : ''}`}
+            {...dropTarget(l.id, () => moveTo(l.id))}
             onClick={() => { setView(l.id); setSearch(''); setSelectedId(null); }}>
             <span>{l.icon}</span>
             <span className="td-name">{l.name}</span>
@@ -137,11 +184,16 @@ return (
         <span>＋</span>
         <input type="text" placeholder="Add a task" value={taskInput}
           onChange={(e) => setTaskInput(e.target.value)} />
+        <input type="date" className="td-date" title="Due date (optional)" value={newDue}
+          onChange={(e) => setNewDue(e.target.value)} />
+        <input type="time" className="td-date td-time" title="Due time (optional)" value={newTime}
+          onChange={(e) => setNewTime(e.target.value)} />
         {!CATEGORIES.includes(view) && (
           <select value={categoryInput} onChange={(e) => setCategoryInput(e.target.value)}>
             {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         )}
+        <button type="submit" className="td-submit">Add</button>
       </form>
     </section>
 
@@ -153,9 +205,8 @@ return (
           <input value={selected.task} onChange={(e) => update(selected.id, { task: e.target.value })} />
           {star(selected)}
         </div>
-        <label>Due date
-          <input type="date" value={selected.due || ''}
-            onChange={(e) => update(selected.id, { due: e.target.value })} />
+        <label>Due date and time (optional)
+          <span className="td-row">{dueInputs(selected)}</span>
         </label>
         <label>List
           <select value={selected.category}

@@ -10,3 +10,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 </HashRouter>
 </React.StrictMode>
 );
+
+import { startReminders } from "./reminders";
+startReminders();
