@@ -1,0 +1,87 @@
+/* Windows desktop layout. Loaded last, so it restyles without touching logic. */
+:root, .theme-light { --side:#eef0f5; --surface:#ffffff; --page:#f8f9fb; --line:#e2e5ec; }
+.theme-dark { --side:#0b1020; --surface:#161c2e; --page:#101525; --line:#262e45; }
+.theme-purple { --side:#1a0b30; --surface:#291545; --page:#20103a; --line:#43286a; }
+.theme-light, .theme-dark, .theme-purple { --card-bg:var(--surface); --border:var(--line); --shadow-soft:none; --bg-gradient:var(--page); --bg:var(--page); }
+html, body { height:100%; overflow:hidden; font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; font-size:14px; }
+.win { display:grid; grid-template:40px 1fr / 232px 1fr; height:100vh; background:var(--page); color:var(--text); }
+.titlebar { grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:0 14px; font-size:12px; background:var(--side); border-bottom:1px solid var(--line); -webkit-app-region:drag; user-select:none; }
+.sidebar { display:flex; flex-direction:column; justify-content:space-between; gap:16px; padding:12px 8px; background:var(--side); border-right:1px solid var(--line); overflow-y:auto; user-select:none; }
+.win .top-nav { display:flex; flex-direction:column; align-items:stretch; gap:2px; margin:0; padding:0; background:none; border:0; border-radius:0; box-shadow:none; }
+.win .top-nav a { position:relative; display:flex; flex:none; justify-content:flex-start; align-items:center; gap:12px; height:38px; padding:0 12px; border:0; border-radius:6px; background:none; box-shadow:none; color:var(--text); font-size:14px; }
+.win .top-nav a:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
+.win .top-nav a.active { background:color-mix(in srgb, var(--accent) 18%, transparent); font-weight:600; }
+.win .top-nav a.active::before { content:''; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--accent); }
+.side-actions { display:flex; flex-direction:column; gap:2px; }
+.side-actions button { width:100%; justify-content:flex-start; text-align:left; }
+.win .side-actions .btn-small { border:0; background:none; box-shadow:none; border-radius:6px; min-height:34px; padding:6px 12px; }
+.win .side-actions .btn-small:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
+.win .side-actions .wide-only { display:inline; }
+.side-actions .apps-panel { position:fixed; left:236px; bottom:12px; top:auto; right:auto; }
+.content { overflow:auto; min-width:0; }
+.win .app-shell { max-width:1120px; min-height:0; margin:0 auto; padding:24px 28px; }
+.win .card { border-radius:8px; box-shadow:none; backdrop-filter:none; border:1px solid var(--line); }
+.win .btn, .win .btn-small, .win .input, .win select, .win textarea, .win .td-input { border-radius:6px; }
+.win .btn:hover, .win .btn-small:hover { transform:none; }
+.win :focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.win ::-webkit-scrollbar { width:10px; height:10px; }
+.win ::-webkit-scrollbar-thumb { background:var(--line); border-radius:8px; border:2px solid var(--page); }
+.win .top-nav a::after { display:none; }
+.win .top-nav a.active { box-shadow:none; transform:none; }
+.win .side-actions .btn-small, .win .side-actions label { font-size:13px; color:var(--text); text-transform:none; }
+.win .pick { position:relative; display:inline-flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; min-width:116px; padding:4px 10px; border:1px solid var(--line); border-radius:6px; white-space:nowrap; cursor:pointer; }
+.win .pick:focus-within { outline:2px solid var(--accent); }
+.win .pick input { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; opacity:0; cursor:pointer; }
+.win .pick button { position:relative; z-index:1; border:0; background:none; color:inherit; cursor:pointer; padding:0 2px; }
+.win .password { position:relative; display:block; width:100%; }
+.win .password input { width:100%; padding-right:64px; }
+.win .password button { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--accent); font:inherit; font-size:12px; cursor:pointer; padding:4px 6px; }
+.win .password input::-ms-reveal { display:none; }
+/* Tracker: a divider under every row, also visible on the tinted "done" rows */
+.win label.check-row, .win label.check-row.checked { display:block; margin:0; border:0; border-radius:0; border-bottom:1px solid color-mix(in srgb, var(--text) 16%, transparent); }
+.win .tracker-toolbar { display:flex; flex-wrap:nowrap; align-items:center; gap:12px; margin-bottom:16px; }
+.win .tracker-toolbar > * { flex:none; margin:0; white-space:nowrap; }
+.win .tracker-toolbar > :last-child { margin-left:auto; }
+.win .today-btn:not(:disabled) { background:var(--accent); color:#fff; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); cursor:pointer; }
+.win .today-btn:disabled { background:transparent; color:var(--text); border:1px solid var(--line); box-shadow:none; opacity:.45; cursor:default; }
+
+/* Smooth motion: gentle colour fades instead of pops and jumps */
+.win .check-row, .win .check-row *, .win .done-text, .win .miss-text { animation:none !important; }
+.win .check-row:hover, .win .check-row:active { transform:none; }
+.win button:active:not(:disabled) { transform:scale(.98); }
+.win .content .app-shell { animation:page-in .35s ease both; }
+@keyframes page-in { from { opacity:0; } to { opacity:1; } }
+/* Edit task: centred desktop dialog */
+.win .tds-backdrop { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); z-index:50; animation:page-in .25s ease; }
+.win .tds { position:static; width:460px; max-width:92vw; max-height:85vh; overflow:auto; border-radius:10px; background:var(--surface); color:var(--text); border:1px solid var(--line); transform:none; }
+.win .td-actions { display:flex; gap:4px; width:auto; }
+.win .td-btn.td-edit { display:inline-block; opacity:1; visibility:visible; cursor:pointer; }
+.win .td-grip { display:flex; flex:none; align-items:center; padding:6px 4px; color:var(--text); opacity:.4; cursor:grab; }
+.win .td-item:hover .td-grip { opacity:.8; }
+.win .td-item:active .td-grip { cursor:grabbing; }
+.win .td-item { grid-template-columns:auto auto minmax(0,1fr) auto auto; grid-template-areas:'grip check text dates actions'; }
+.win .td-grip { grid-area:grip; }
+/* Softer motion (overrides the earlier values) */
+.win .content .app-shell { animation:rise .45s cubic-bezier(.22,1,.36,1) both; }
+.win .td-item, .win .date-list-btn { animation:fade .4s ease both; }
+.win .tds { animation:pop .35s cubic-bezier(.22,1,.36,1) both; }
+.win .setup-edit, .win .apps-panel { animation:rise .3s cubic-bezier(.22,1,.36,1) both; }
+.win .loading-state { animation:fade .4s ease .25s both; }
+.win .td-item:hover { transform:none; }
+.win .content { scroll-behavior:smooth; }
+@keyframes rise { from { opacity:0; transform:translateY(6px); } }
+@keyframes pop { from { opacity:0; transform:scale(.97); } }
+@keyframes fade { from { opacity:0; } }
+
+/* One speed for every change: --speed comes from src/lib/uiConfig.js */
+.win *, .win *::before, .win *::after { transition-property:background-color, color, border-color, outline-color, box-shadow, opacity, fill, stroke, transform, --progress !important;
+  transition-duration:var(--speed, .3s) !important; transition-timing-function:ease !important; transition-delay:0s !important; }
+/* solid colours, because gradients jump instead of fading */
+.win .done-text, .win .cell-done { background-image:none; background-color:#1ca950; }
+.win .miss-text, .win .cell-miss { background-image:none; background-color:#d63030; }
+@property --progress { syntax:'<number>'; inherits:true; initial-value:0; }
+.win .v { animation:fade var(--speed, .3s) ease both; }
+.win span.v { display:inline-block; }
+.win .content .app-shell, .win .tds, .win .td-item, .win .date-list-btn, .win .setup-edit, .win .apps-panel { animation-duration:var(--speed, .3s); }
+/* Windows "Animation effects: off": keep gentle fades, drop movement */
+@media (prefers-reduced-motion: reduce) { .win .content .app-shell, .win .tds, .win .setup-edit, .win .apps-panel { animation-name:fade; } .win * { transform:none !important; } }

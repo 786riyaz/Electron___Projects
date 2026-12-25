@@ -1,0 +1,21 @@
+# environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+
+# dependencies and build output
+node_modules/
+.next/
+web/
+out/
+next-env.d.ts
+
+# logs and system files
+*.log
+.DS_Store
+Thumbs.db
