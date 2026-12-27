@@ -74,10 +74,17 @@ function start() {
       tray = new Tray(path.join(__dirname, 'tray.png'));
       tray.setToolTip('Personal Habit Tracker');
       const login = { args: ['--hidden'] };
+      // Autostart is on unless the user unticks it in the tray menu.
+      const offFlag = path.join(app.getPath('userData'), 'autostart-off');
+      if (app.isPackaged && !fs.existsSync(offFlag)) app.setLoginItemSettings({ openAtLogin: true, ...login });
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: 'Open', click: show },
         { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings(login).openAtLogin,
-          click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, ...login }) },
+          click: (i) => {
+            if (i.checked) fs.rmSync(offFlag, { force: true });
+            else fs.writeFileSync(offFlag, '');
+            app.setLoginItemSettings({ openAtLogin: i.checked, ...login });
+          } },
         { label: 'Test notification', click: () => notify('Personal Habit Tracker', 'Notifications are working.') },
         { type: 'separator' },
         { label: 'Quit', click: () => app.quit() },
